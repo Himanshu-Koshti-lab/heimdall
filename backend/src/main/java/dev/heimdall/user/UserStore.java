@@ -174,11 +174,6 @@ public class UserStore {
 			.update();
 	}
 
-	/** True when the stored password still is this one (for the dev quick login, which offers only valid ones). */
-	public boolean passwordIs(UUID id, String password) {
-		return byId(id).map(u -> encoder.matches(password, u.passwordHash())).orElse(false);
-	}
-
 	@Transactional
 	public void setRole(UUID id, Role role) {
 		UserAccount user = byId(id).orElseThrow(() -> HttpProblem.notFound("No such user"));

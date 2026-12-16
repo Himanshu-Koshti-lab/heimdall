@@ -1,11 +1,6 @@
 # The "dev" profile: SPRING_PROFILES_ACTIVE=dev. On for `make backend` and in the kind dev overlay
 # (deploy/overlays/dev); off for `make run`, the released jar and any real environment.
-# Only settings that must never be on outside development belong here. Passwords do not: they would ship in the jar.
-heimdall:
-  # One-click logins on the sign-in page for the seeded admin and demo (while their passwords still match).
-  # HEIMDALL_DEV_LOGIN=false still turns it off.
-  dev-login: ${HEIMDALL_DEV_LOGIN:true}
-
+# Only settings that must never be on outside development belong here (today: debug logs). Passwords do not: they would ship in the jar.
 logging:
   level:
     # Why a sign-in, token request or redirect was refused (redirect_uri, PKCE, client auth): useful while wiring

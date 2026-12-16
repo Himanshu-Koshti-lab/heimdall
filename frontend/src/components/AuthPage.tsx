@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { auth, type DevAccount } from '../api'
+import { auth } from '../api'
 import { errorText } from '../format'
 import { navigate } from '../router'
 import { ThemeSwitch } from '../theme'
@@ -16,11 +16,9 @@ export default function AuthPage({ mode, notice }: { mode: 'login' | 'signup'; n
   const passwordRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
-  const [devAccounts, setDevAccounts] = useState<DevAccount[]>([])
   const [signupEnabled, setSignupEnabled] = useState(false)
 
   useEffect(() => {
-    auth.devAccounts().then(setDevAccounts)
     auth.config().then((c) => setSignupEnabled(c.signupEnabled)).catch(() => undefined)
   }, [])
 
@@ -103,28 +101,6 @@ export default function AuthPage({ mode, notice }: { mode: 'login' | 'signup'; n
           </p>
         )}
         {!signup && <p className="muted small login-note">Five wrong passwords lock an account for 15 minutes.</p>}
-        {!signup && devAccounts.length > 0 && (
-          <div className="dev-login">
-            <div className="dev-login-head">
-              <span className="tag accent">dev</span>
-              <span className="muted small">Quick login · HEIMDALL_DEV_LOGIN is on</span>
-            </div>
-            {devAccounts.map((a) => (
-              <button type="button" className="dev-account" key={a.username} disabled={pending} onClick={() => { setLogin(a.username); void go(() => auth.login(a.username, a.password)) }}>
-                <span className="avatar small">{a.username.slice(0, 1).toUpperCase()}</span>
-                <span className="dev-cred">
-                  <span>
-                    <b>{a.username}</b>
-                    <span className={`tag role ${a.role === 'admin' ? 'accent' : ''}`}>{a.role}</span>
-                  </span>
-                  <code className="dev-login-pass">{a.password}</code>
-                </span>
-                <span className="dev-go">→</span>
-              </button>
-            ))}
-            <p className="muted small login-note">Development only: never turn this on where others can reach Heimdall.</p>
-          </div>
-        )}
       </form>
     </div>
   )

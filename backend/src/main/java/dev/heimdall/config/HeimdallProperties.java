@@ -7,6 +7,6 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /** Settings under {@code heimdall.*} (see application.yml for what each one does). */
 @ConfigurationProperties("heimdall")
 public record HeimdallProperties(String issuer, boolean signupEnabled, String adminUsername, String adminPassword,
-		String demoUsername, String demoPassword, boolean devLogin, int accessTokenMinutes, int refreshTokenDays,
+		String demoUsername, String demoPassword, int accessTokenMinutes, int refreshTokenDays,
 		List<String> playgroundOrigins) {
 }
