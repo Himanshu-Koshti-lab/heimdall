@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-17)
+
+Google-like sign-in across apps: an **account chooser** when an app sends someone already signed in, and no more quick
+login.
+
+### Breaking
+- Quick login is gone (`HEIMDALL_DEV_LOGIN`, `GET /api/auth/dev-accounts`); `/api/auth/config` answers only
+  `signupEnabled`. The kind dev overlay and `make backend` no longer create the `demo` user.
+- An app that sends an already signed-in browser to `/oauth2/authorize` now gets the account chooser first instead of
+  a silent sign-in. Use `prompt=none` for silent renewal.
 
 ### Added
 - **Account chooser** ("Choose an account to continue to *App*"): when an app sends a browser that is already signed
@@ -10,10 +19,6 @@
   `prompt=login` always asks for the password.
 - Spring profile `dev` (`application-dev.yml`): debug logs of refused OAuth2 requests; set by `make backend` and the
   kind dev overlay.
-
-### Removed
-- **Quick login**: the sign-in page no longer lists dev accounts with their passwords. `HEIMDALL_DEV_LOGIN` and
-  `GET /api/auth/dev-accounts` are gone. kind dev and `make backend` no longer create the `demo` user.
 
 ### Fixed
 - Connected apps and the users count on My apps also show apps that do not ask for consent, once someone signed in

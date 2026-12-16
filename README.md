@@ -62,7 +62,12 @@ All screenshots are from a local run, in the dark theme (there is a light theme 
 
 | Sign in | Create an account |
 |---|---|
-| ![Sign-in page with one-click dev logins](docs/screenshots/login.png) | ![Sign-up page](docs/screenshots/signup.png) |
+| ![Sign-in page](docs/screenshots/login.png) | ![Sign-up page](docs/screenshots/signup.png) |
+
+**Account chooser:** an app sends you to Heimdall while you are signed in there: continue as yourself, or use another
+account (like Google's).
+
+![Choose an account to continue to Falcon](docs/screenshots/choose.png)
 
 **Consent:** the first time an app asks, people choose what it may see.
 
@@ -76,7 +81,7 @@ All screenshots are from a local run, in the dark theme (there is a light theme 
 
 | Account | Connected apps |
 |---|---|
-| ![Profile and password](docs/screenshots/account.png) | ![Apps you allowed, with Remove access](docs/screenshots/connected.png) |
+| ![Profile and password](docs/screenshots/account.png) | ![Apps you signed in to, with Remove access](docs/screenshots/connected.png) |
 
 ### Developers
 
