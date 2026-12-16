@@ -12,6 +12,7 @@ More screenshots are in the [gallery](#screenshots) below.
 
 - **OAuth 2.1 + OpenID Connect 1.0**: authorization code + PKCE, refresh tokens (rotated), client credentials, discovery, JWKS, userinfo, token revocation and introspection, RP-initiated logout.
 - **Accounts**: sign-up (can be switched off), sign-in by username or email, lockout after 5 wrong passwords, profile and password pages. Passwords leave the browser only RSA-OAEP encrypted, under a single-use nonce (as in PGaas and EDS).
+- **Account chooser**: an app that sends someone already signed in to Heimdall gets "Choose an account: Continue as *you* / Use another account" first, like Google's, instead of a silent sign-in (`prompt=login` asks for the password; `prompt=none` skips the chooser).
 - **Consent page**: "*App* wants to access your Heimdall account", with one checkbox per scope. **Connected apps** lists the apps you allowed, with a button to take the access back.
 - **My apps** (a developer console): anyone can register apps and gets a client id, plus a secret (shown once, stored as bcrypt) for server-side apps. Admins see every app.
 - **Playground**: a built-in public client that runs the whole round trip in the browser and shows the ID token, access token and `/userinfo`.

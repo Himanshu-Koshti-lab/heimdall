@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Account chooser** ("Choose an account to continue to *App*"): when an app sends a browser that is already signed
+  in at Heimdall to `/oauth2/authorize`, Heimdall asks first: **Continue** as that person, or **Use another account**
+  (signs out of Heimdall, then the sign-in page). Not shown right after the password was typed for that request, nor
+  for `prompt=none` (which still shows the sign-in page to someone signed out: `login_required` is not implemented);
+  `prompt=login` always asks for the password.
+- Spring profile `dev` (`application-dev.yml`): one-click logins and debug logs of refused OAuth2 requests; set by
+  `make backend` and the kind dev overlay.
+
+### Fixed
+- Connected apps and the users count on My apps also show apps that do not ask for consent, once someone signed in
+  to them (before, only apps with a saved consent appeared, so they could not be removed).
+
 ## 0.1.0 (2026-12-16)
 
 First version: an OpenID Connect identity provider. Other apps offer "Sign in with Heimdall".

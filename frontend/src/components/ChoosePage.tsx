@@ -70,12 +70,14 @@ export default function ChoosePage({ me }: { me: Me }) {
               </button>
             </div>
             <p className="muted small login-note">
-              {info.clientName} gets your name, username and email as it asked for{info.homepage && (
+              Continuing signs you in to {info.clientName} with this Heimdall account
+              {info.homepage && (
                 <>
-                  {' · '}
+                  {' ('}
                   <a href={info.homepage} target="_blank" rel="noreferrer">
                     {info.homepage}
                   </a>
+                  {')'}
                 </>
               )}
               .
