@@ -23,14 +23,16 @@ The token's `sub` is the account's UUID, so it stays the same when someone chang
 ## Run it locally
 
 ```bash
-make db          # PostgreSQL in Docker on localhost:15496
-make backend     # Spring Boot on :8096, with dev logins admin / demo
-make frontend    # Vite on http://localhost:5178 (proxies the API and every OAuth endpoint)
+make db                  # PostgreSQL in Docker on localhost:15496
+make backend DB=local    # Spring Boot on :8096, with dev logins admin / demo
+make frontend            # Vite on http://localhost:5178 (proxies the API and every OAuth endpoint)
 ```
+
+Once Heimdall is deployed to kind, a plain `make backend` uses its PGaas database instead.
 
 Sign in with the one-click dev logins (`admin` / `admin-dev-password`, `demo` / `demo-dev-password`), then open **Playground** and press **Sign in with Heimdall**.
 
-Or run a single jar with the UI built in: `make run`, then open http://localhost:8096 (set `HEIMDALL_ADMIN_PASSWORD` for the first start).
+Or run a single jar with the UI built in: `make run DB=local`, then open http://localhost:8096 (set `HEIMDALL_ADMIN_PASSWORD` for the first start).
 
 `make test` runs the integration tests, which drive the whole flow against a real PostgreSQL in Testcontainers (Docker needed), plus the UI type check and lint.
 
@@ -89,10 +91,23 @@ All screenshots are from a local run, in the dark theme (there is a light theme 
 
 ![Users: roles, disable, unlock, reset password](docs/screenshots/users.png)
 
+## Run it in kind
+
+Heimdall's database comes from [PGaas](https://github.com/Himanshu-Koshti-lab/PGaas) (registry entry `heimdall/dev`), delivered by a pgaas-agent sidecar. Heimdall runs in the `infra-dev` namespace.
+
+```bash
+make pgaas-token     # once: the app token a PGaas admin issued for heimdall/dev
+make deploy
+make port-forward    # http://localhost:8196 (the issuer in dev)
+```
+
+Details are in [docs/deployment.md](docs/deployment.md).
+
 ## Docs
 
 - [docs/integrating.md](docs/integrating.md): endpoints, scopes, claims, client types, Spring Boot / Express / SPA
 - [docs/configuration.md](docs/configuration.md): environment variables
+- [docs/deployment.md](docs/deployment.md): kind, PGaas database, the issuer inside the cluster
 - [docs/security.md](docs/security.md): what is protected how, and what is not done yet
 
 ## Ports
@@ -101,4 +116,5 @@ All screenshots are from a local run, in the dark theme (there is a light theme 
 |---|---|
 | Backend (and the built UI) | 8096 |
 | Vite dev server | 5178 |
-| Local PostgreSQL | 15496 |
+| Local PostgreSQL (`DB=local`) | 15496 |
+| kind port-forward | 8196 |

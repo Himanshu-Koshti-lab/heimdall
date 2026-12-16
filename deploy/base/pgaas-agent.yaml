@@ -1,0 +1,57 @@
+# pgaas-agent: gets Heimdall's database from PGaas (https://github.com/Himanshu-Koshti-lab/PGaas/tree/main/agent)
+# and writes its connection details to the Secret "heimdall-db".
+#
+# It runs as a sidecar in Heimdall's own pod (heimdall.yaml), not as a Deployment of its own. This file holds what it
+# needs besides the container: its identity, what it may do, and the address PGaas delivers to.
+#
+# 1. PGaas lets it in because registry/databases.json in the PGaas repo lists
+#      {"app": "heimdall", "env": "dev", "url": "http://heimdall-pgaas-agent.infra-dev.svc.cluster.local:8080"}
+# 2. It proves who it is with the app token a PGaas admin issued (Registry screen), kept in the Secret
+#    "heimdall-pgaas-token" (`make pgaas-token`).
+# 3. PGaas creates heimdall-dev-host-request-db and POSTs the credentials, signed, to the url above.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: heimdall-pgaas-agent
+  labels: {app.kubernetes.io/name: heimdall-pgaas-agent, app.kubernetes.io/part-of: heimdall}
+# No token mounted by default: heimdall.yaml mounts one into the agent container only, so the app has none.
+automountServiceAccountToken: false
+---
+# It may write only the one Secret. "create" cannot be limited to a name in Kubernetes RBAC, so it can create
+# Secrets in this namespace, but only read and change heimdall-db.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: heimdall-pgaas-agent
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [heimdall-db]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: heimdall-pgaas-agent
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: heimdall-pgaas-agent}
+subjects:
+  - {kind: ServiceAccount, name: heimdall-pgaas-agent}
+---
+# The address in the PGaas registry: it selects the Heimdall pods and reaches the sidecar's port.
+apiVersion: v1
+kind: Service
+metadata:
+  name: heimdall-pgaas-agent
+  labels: {app.kubernetes.io/name: heimdall-pgaas-agent, app.kubernetes.io/part-of: heimdall}
+spec:
+  selector: {app.kubernetes.io/name: heimdall}
+  # Route to the agent even while the pod is not Ready: the app only becomes Ready after the agent has written the
+  # Secret it needs, so on a first install a Service of ready pods only would never let PGaas deliver.
+  publishNotReadyAddresses: true
+  ports:
+    - name: http
+      port: 8080
+      targetPort: agent
