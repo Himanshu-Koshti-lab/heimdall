@@ -46,8 +46,6 @@ heimdall:
   # Optional plain user, for trying the sign-in flow.
   demo-username: ${HEIMDALL_DEMO_USERNAME:demo}
   demo-password: ${HEIMDALL_DEMO_PASSWORD:}
-  # DEVELOPMENT ONLY: the sign-in page lists the seeded logins with their passwords for one-click sign-in.
-  dev-login: ${HEIMDALL_DEV_LOGIN:false}
   # Token lifetimes.
   access-token-minutes: ${HEIMDALL_ACCESS_TOKEN_MINUTES:15}
   refresh-token-days: ${HEIMDALL_REFRESH_TOKEN_DAYS:30}

@@ -6,13 +6,12 @@ namespace: infra-dev
 resources:
   - namespace.yaml
   - ../../base
-# The first logins, created on Heimdall's first start: the same dev-only passwords as `make backend`; dev login
-# (below) shows them on the sign-in page. A real environment would create this Secret by hand, not from git.
+# The first admin, created on Heimdall's first start: the same dev-only password as `make backend`. A real
+# environment would create this Secret by hand, not from git. (No demo user: test accounts are made in the UI.)
 secretGenerator:
   - name: heimdall-logins
     literals:
       - HEIMDALL_ADMIN_PASSWORD=admin-dev-password
-      - HEIMDALL_DEMO_PASSWORD=demo-dev-password
     options:
       labels: {app.kubernetes.io/part-of: heimdall}
 patches:
@@ -45,6 +44,6 @@ patches:
                 env:
                   - {name: HEIMDALL_ISSUER, value: "http://localhost:8196"}
                   - {name: HEIMDALL_PLAYGROUND_ORIGINS, value: "http://localhost:8196"}
-                  # Spring profile "dev" (backend/src/main/resources/application-dev.yml): one-click logins and
-                  # debug logs of refused OAuth2 requests.
+                  # Spring profile "dev" (backend/src/main/resources/application-dev.yml): debug logs of refused
+                  # OAuth2 requests.
                   - {name: SPRING_PROFILES_ACTIVE, value: dev}

@@ -38,9 +38,6 @@ public class AuthController {
 	public record Next(String next) {
 	}
 
-	public record DevAccount(String username, String role, String password) {
-	}
-
 	private final UserStore users;
 	private final LoginCrypto crypto;
 	private final SessionLogin session;
@@ -70,7 +67,7 @@ public class AuthController {
 	/** What the sign-in page needs before anyone signs in. */
 	@GetMapping("/config")
 	Map<String, Object> config() {
-		return Map.of("signupEnabled", props.signupEnabled(), "devLogin", props.devLogin());
+		return Map.of("signupEnabled", props.signupEnabled());
 	}
 
 	@PostMapping("/login")
@@ -108,24 +105,4 @@ public class AuthController {
 			.orElseThrow(() -> HttpProblem.unauthorized("Sign in first"));
 	}
 
-	/** Development only: the seeded logins whose password is still the configured one. 404 when dev login is off. */
-	@GetMapping("/dev-accounts")
-	List<DevAccount> devAccounts() {
-		if (!props.devLogin()) {
-			throw HttpProblem.notFound("Dev login is off");
-		}
-		List<DevAccount> out = new ArrayList<>();
-		add(out, props.adminUsername(), props.adminPassword());
-		add(out, props.demoUsername(), props.demoPassword());
-		return out;
-	}
-
-	private void add(List<DevAccount> out, String username, String password) {
-		if (password == null || password.isBlank()) {
-			return;
-		}
-		users.byLogin(username)
-			.filter(u -> users.passwordIs(u.id(), password))
-			.ifPresent(u -> out.add(new DevAccount(u.username(), u.role().name().toLowerCase(), password)));
-	}
 }

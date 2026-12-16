@@ -25,13 +25,13 @@ The token's `sub` is the account's UUID, so it stays the same when someone chang
 
 ```bash
 make db                  # PostgreSQL in Docker on localhost:15496
-make backend DB=local    # Spring Boot on :8096, profile dev: one-click logins admin / demo
+make backend DB=local    # Spring Boot on :8096, profile dev, first admin admin / admin-dev-password
 make frontend            # Vite on http://localhost:5178 (proxies the API and every OAuth endpoint)
 ```
 
 Once Heimdall is deployed to kind, a plain `make backend` uses its PGaas database instead.
 
-Sign in with the one-click dev logins (`admin` / `admin-dev-password`, `demo` / `demo-dev-password`), then open **Playground** and press **Sign in with Heimdall**.
+Sign in as `admin` / `admin-dev-password` (or create an account on the sign-up page), then open **Playground** and press **Sign in with Heimdall**.
 
 Or run a single jar with the UI built in: `make run DB=local`, then open http://localhost:8096 (set `HEIMDALL_ADMIN_PASSWORD` for the first start).
 

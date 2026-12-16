@@ -8,8 +8,12 @@
   (signs out of Heimdall, then the sign-in page). Not shown right after the password was typed for that request, nor
   for `prompt=none` (which still shows the sign-in page to someone signed out: `login_required` is not implemented);
   `prompt=login` always asks for the password.
-- Spring profile `dev` (`application-dev.yml`): one-click logins and debug logs of refused OAuth2 requests; set by
-  `make backend` and the kind dev overlay.
+- Spring profile `dev` (`application-dev.yml`): debug logs of refused OAuth2 requests; set by `make backend` and the
+  kind dev overlay.
+
+### Removed
+- **Quick login**: the sign-in page no longer lists dev accounts with their passwords. `HEIMDALL_DEV_LOGIN` and
+  `GET /api/auth/dev-accounts` are gone. kind dev and `make backend` no longer create the `demo` user.
 
 ### Fixed
 - Connected apps and the users count on My apps also show apps that do not ask for consent, once someone signed in

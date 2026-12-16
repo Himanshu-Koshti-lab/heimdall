@@ -74,12 +74,6 @@ export interface ConsentInfo {
   scopes: { scope: string; description: string; alreadyGranted: boolean }[]
 }
 
-export interface DevAccount {
-  username: string
-  role: string
-  password: string
-}
-
 /** Fired when the API says the session is gone; the app then shows the sign-in page. */
 export const SIGNED_OUT = 'heimdall:signed-out'
 
@@ -135,7 +129,7 @@ async function challenge(): Promise<(password: string) => Promise<string>> {
 
 export const auth = {
   me: () => request<Me>('GET', '/api/auth/me'),
-  config: () => request<{ signupEnabled: boolean; devLogin: boolean }>('GET', '/api/auth/config'),
+  config: () => request<{ signupEnabled: boolean }>('GET', '/api/auth/config'),
   /** Answers where the browser goes next: an app's pending sign-in, else "/". */
   login: async (login: string, password: string) => {
     const encrypt = await challenge()
@@ -146,7 +140,6 @@ export const auth = {
     return request<{ next: string }>('POST', '/api/auth/signup', { username, email, displayName, credential: await encrypt(password) })
   },
   logout: () => request<void>('POST', '/api/auth/logout'),
-  devAccounts: () => request<DevAccount[]>('GET', '/api/auth/dev-accounts').catch(() => [] as DevAccount[]),
 }
 
 export const account = {

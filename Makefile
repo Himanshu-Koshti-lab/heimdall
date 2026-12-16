@@ -19,9 +19,9 @@ endif
 DEV_MAVEN_OPTS ?= -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1
 DEV_JVM_ARGS ?= -Xms64m -Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k
 
-## Development: Spring profile "dev" (one-click logins, debug logs of refused OAuth2 requests) and the dev passwords
-## of the admin and demo user, created on first start.
-DEV_LOGINS ?= SPRING_PROFILES_ACTIVE=dev HEIMDALL_ADMIN_PASSWORD=admin-dev-password HEIMDALL_DEMO_PASSWORD=demo-dev-password
+## Development: Spring profile "dev" (debug logs of refused OAuth2 requests) and the dev password of the admin,
+## created on first start.
+DEV_ENV ?= SPRING_PROFILES_ACTIVE=dev HEIMDALL_ADMIN_PASSWORD=admin-dev-password
 
 ## PostgreSQL in Docker on localhost:15496 (database/user heimdall, password heimdall-local).
 db:
@@ -31,7 +31,7 @@ db-stop:
 	docker compose stop heimdall-postgres
 
 backend:
-	$(WITH_DB) cd backend && MAVEN_OPTS="$(DEV_MAVEN_OPTS)" $(DEV_LOGINS) ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="$(DEV_JVM_ARGS)"
+	$(WITH_DB) cd backend && MAVEN_OPTS="$(DEV_MAVEN_OPTS)" $(DEV_ENV) ./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="$(DEV_JVM_ARGS)"
 
 frontend:
 	cd frontend && npm install && npm run dev

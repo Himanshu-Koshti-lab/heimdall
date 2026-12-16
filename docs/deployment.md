@@ -41,7 +41,7 @@ flowchart LR
 | ServiceAccount, Role, RoleBinding `heimdall-pgaas-agent` | the agent may write only the Secret `heimdall-db` |
 | Secret `heimdall-pgaas-token` | the PGaas app token (`make pgaas-token`) |
 | Secret `heimdall-db` | `SPRING_DATASOURCE_*`, written by the agent |
-| Secret `heimdall-logins-*` | dev-only first passwords (admin, demo), from the overlay |
+| Secret `heimdall-logins-*` | dev-only first admin password, from the overlay |
 
 ## The issuer in kind
 
