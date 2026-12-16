@@ -45,7 +45,8 @@ import jakarta.servlet.http.HttpServletResponse;
  * <ol>
  * <li>The authorization server's endpoints (OAuth 2.1 + OpenID Connect): /oauth2/authorize, /oauth2/token,
  * /oauth2/jwks, /oauth2/revoke, /oauth2/introspect, /.well-known/openid-configuration, /userinfo, /connect/logout. A
- * browser that is not signed in is sent to the React sign-in page (/login); consent is the React page /consent.</li>
+ * browser that is not signed in is sent to the React sign-in page (/login); one that is goes to the account chooser
+ * (/choose, see {@link AccountChooser}); consent is the React page /consent.</li>
  * <li>Everything else: Heimdall's UI and its /api, on the same browser session. CSRF by double-submit cookie.</li>
  * </ol>
  */
@@ -65,7 +66,9 @@ public class SecurityConfig {
 			.oauth2ResourceServer(r -> r.jwt(Customizer.withDefaults()))
 			.exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(new LoginUrlAuthenticationEntryPoint("/login"),
 					new MediaTypeRequestMatcher(MediaType.TEXT_HTML)))
-			.addFilterAfter(new CurrentUserFilter(users, login), SecurityContextHolderFilter.class);
+			.addFilterAfter(new CurrentUserFilter(users, login), SecurityContextHolderFilter.class)
+			// Signed in already: "Choose an account" before an app gets you (after the account check above).
+			.addFilterAfter(new AccountChooser(login), CurrentUserFilter.class);
 		return http.build();
 	}
 

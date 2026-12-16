@@ -14,6 +14,26 @@ Issuer (local): `http://localhost:8096`, discovery at `/.well-known/openid-confi
 | `POST /oauth2/introspect` | Ask whether a token is still active (confidential clients) |
 | `GET /connect/logout` | RP-initiated logout: `id_token_hint` + a registered `post_logout_redirect_uri` |
 
+## What people see when your app sends them to Heimdall
+
+| Situation | Page |
+|---|---|
+| Not signed in at Heimdall | the sign-in page; after the password, straight on (no chooser) |
+| Signed in at Heimdall already | **Choose an account**: "Continue as Rhea Winter" or "Use another account" (which signs them out of Heimdall and asks for a password) |
+| First sign-in to an app that asks for consent | then the consent page ("*App* wants to access your Heimdall account") |
+
+The `prompt` parameter of `/oauth2/authorize` changes this:
+
+| `prompt` | Effect |
+|---|---|
+| (none) | as above |
+| `login` | always ask for the password, even when signed in at Heimdall |
+| `none` | no chooser: a signed-in person goes straight back with a code (for silent renewal). Not fully supported yet: someone who is not signed in gets the sign-in page instead of `error=login_required` |
+
+**Signing out.** Your app's own "Sign out" should end only your app's session, as with "Sign in with Google": the
+person stays signed in to Heimdall and to other apps, and the chooser asks next time. Offer `GET /connect/logout`
+(RP-initiated logout) as a separate "Sign out of Heimdall too" for shared computers. Falcon does both.
+
 ## Client types
 
 | Type | For | Authentication | Grants |

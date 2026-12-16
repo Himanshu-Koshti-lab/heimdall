@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { auth, SIGNED_OUT, type Me } from './api'
 import { navigate, usePath } from './router'
 import AuthPage from './components/AuthPage'
+import ChoosePage from './components/ChoosePage'
 import ConsentPage from './components/ConsentPage'
 import Sidebar, { TITLES, viewOf, type View } from './components/Sidebar'
 import { AccountView, ConnectedView } from './components/AccountView'
@@ -12,7 +13,7 @@ import IntegrateView from './components/IntegrateView'
 import { Toast, type Notify } from './components/ui'
 
 /**
- * Pages: /login and /signup (anyone), /consent (during an app's sign-in), and the signed-in console: account,
+ * Pages: /login and /signup (anyone), /choose and /consent (during an app's sign-in), and the signed-in console: account,
  * connected apps, my apps, users (admin), playground and integration guide.
  */
 export default function App() {
@@ -42,6 +43,7 @@ export default function App() {
   if (path === '/signup' && !me) return <AuthPage mode="signup" />
   if (!me) return <AuthPage mode="login" notice={notice} />
   if (path === '/consent') return <ConsentPage me={me} />
+  if (path === '/choose') return <ChoosePage me={me} />
   if (path === '/login' || path === '/signup') {
     navigate('/', true)
     return null

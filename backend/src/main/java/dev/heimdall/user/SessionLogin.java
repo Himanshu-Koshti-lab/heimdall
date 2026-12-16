@@ -17,6 +17,8 @@ import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
 import org.springframework.stereotype.Component;
 
+import dev.heimdall.security.AccountChooser;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -73,7 +75,10 @@ public class SessionLogin {
 		context.setAuthentication(authentication(user, clock.instant()));
 		SecurityContextHolder.setContext(context);
 		contexts.saveContext(context, request, response);
-		return next(request, response);
+		String next = next(request, response);
+		// The person just typed their password for this app's request: that was their choice of account.
+		AccountChooser.markChosen(request.getSession(false), next);
+		return next;
 	}
 
 	/** The request that sent the browser to the sign-in page, if it was a sign-in for an app. */

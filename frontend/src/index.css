@@ -642,3 +642,12 @@ textarea { font-family: var(--mono); resize: vertical; }
 .code-block { margin: 0; padding: 12px 14px; background: var(--code-bg); color: var(--code-text); font-family: var(--mono); font-size: 11.5px; line-height: 1.6; white-space: pre; overflow: auto; border-top: 1px solid var(--line-soft); }
 .integrate .card .card-body p { margin: 8px 0 0; line-height: 1.6; }
 .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; color: var(--text2); }
+
+/* Account chooser (/choose) */
+.chooser-list { display: flex; flex-direction: column; gap: 8px; }
+.chooser-account { display: flex; align-items: center; gap: 12px; text-align: left; padding: 11px 12px; background: var(--card2); white-space: normal; }
+.chooser-account:hover:not(:disabled) { border-color: var(--accent-line); }
+.chooser-who { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.chooser-go { color: var(--accent-text); font-size: 12px; font-weight: 600; }
+.avatar.ghost { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.accent-text { color: var(--accent-text); }
