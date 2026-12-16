@@ -19,8 +19,9 @@ endif
 DEV_MAVEN_OPTS ?= -Xmx192m -XX:+UseSerialGC -XX:TieredStopAtLevel=1
 DEV_JVM_ARGS ?= -Xms64m -Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k
 
-## Development logins (admin + demo user), offered on the sign-in page for one-click sign-in. Created on first start.
-DEV_LOGINS ?= HEIMDALL_DEV_LOGIN=true HEIMDALL_ADMIN_PASSWORD=admin-dev-password HEIMDALL_DEMO_PASSWORD=demo-dev-password
+## Development: Spring profile "dev" (one-click logins, debug logs of refused OAuth2 requests) and the dev passwords
+## of the admin and demo user, created on first start.
+DEV_LOGINS ?= SPRING_PROFILES_ACTIVE=dev HEIMDALL_ADMIN_PASSWORD=admin-dev-password HEIMDALL_DEMO_PASSWORD=demo-dev-password
 
 ## PostgreSQL in Docker on localhost:15496 (database/user heimdall, password heimdall-local).
 db:
