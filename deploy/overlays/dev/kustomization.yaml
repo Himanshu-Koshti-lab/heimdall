@@ -31,7 +31,7 @@ patches:
                   - {name: PGAAS_ENV, value: dev}
                   - {name: PGAAS_URL, value: "http://pgaas.infra-dev.svc.cluster.local:8090"}
   # Issuer = the port-forward address (`make port-forward`), because browsers reach Heimdall there. Apps inside the
-  # cluster must then also be configured with this issuer (see docs/deployment.md). Dev also gets one-click logins.
+  # cluster must then also be configured with this issuer (see docs/deployment.md).
   - target: {kind: Deployment, name: heimdall}
     patch: |-
       apiVersion: apps/v1
@@ -45,4 +45,6 @@ patches:
                 env:
                   - {name: HEIMDALL_ISSUER, value: "http://localhost:8196"}
                   - {name: HEIMDALL_PLAYGROUND_ORIGINS, value: "http://localhost:8196"}
-                  - {name: HEIMDALL_DEV_LOGIN, value: "true"}
+                  # Spring profile "dev" (backend/src/main/resources/application-dev.yml): one-click logins and
+                  # debug logs of refused OAuth2 requests.
+                  - {name: SPRING_PROFILES_ACTIVE, value: dev}

@@ -8,7 +8,8 @@
 | `HEIMDALL_ADMIN_USERNAME` / `HEIMDALL_ADMIN_PASSWORD` | admin / – | Creates the first admin; with no admin and no password, Heimdall refuses to start |
 | `HEIMDALL_DEMO_USERNAME` / `HEIMDALL_DEMO_PASSWORD` | demo / – | Optional plain user |
 | `HEIMDALL_SIGNUP_ENABLED` | true | Self sign-up on the sign-in page |
-| `HEIMDALL_DEV_LOGIN` | false | **Development only**: one-click logins on the sign-in page |
+| `HEIMDALL_DEV_LOGIN` | false (true in the `dev` profile) | **Development only**: one-click logins on the sign-in page |
+| `SPRING_PROFILES_ACTIVE` | (none) | `dev` turns on dev login and debug logs of refused OAuth2 requests (`application-dev.yml`). Set by `make backend` and the kind dev overlay; never in a real environment |
 | `HEIMDALL_ACCESS_TOKEN_MINUTES` | 15 | Access and ID token lifetime |
 | `HEIMDALL_REFRESH_TOKEN_DAYS` | 30 | Refresh token lifetime (rotated on every use) |
 | `HEIMDALL_PLAYGROUND_ORIGINS` | `http://localhost:8096,http://localhost:5178` | Where the UI runs: the Playground client gets `<origin>/playground/callback` |

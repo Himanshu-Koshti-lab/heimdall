@@ -24,7 +24,7 @@ The token's `sub` is the account's UUID, so it stays the same when someone chang
 
 ```bash
 make db                  # PostgreSQL in Docker on localhost:15496
-make backend DB=local    # Spring Boot on :8096, with dev logins admin / demo
+make backend DB=local    # Spring Boot on :8096, profile dev: one-click logins admin / demo
 make frontend            # Vite on http://localhost:5178 (proxies the API and every OAuth endpoint)
 ```
 
