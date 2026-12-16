@@ -247,8 +247,15 @@ public class ClientService {
 			.query(String.class)
 			.optional()
 			.orElse(null);
-		long connected = jdbc.sql("SELECT count(*) FROM oauth2_authorization_consent WHERE registered_client_id = ?")
-			.param(c.getId())
+		// People connected: a consent, or a completed sign-in (apps that do not ask for consent have only these).
+		long connected = jdbc.sql("""
+				SELECT count(*) FROM (
+				  SELECT principal_name FROM oauth2_authorization_consent WHERE registered_client_id = :id
+				  UNION
+				  SELECT principal_name FROM oauth2_authorization
+				  WHERE registered_client_id = :id AND authorization_grant_type <> 'client_credentials'
+				    AND access_token_value IS NOT NULL) p""")
+			.param("id", c.getId())
 			.query(Long.class)
 			.single();
 		return new ClientView(c.getId(), c.getClientId(), c.getClientName(),
