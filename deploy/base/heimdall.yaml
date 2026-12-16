@@ -1,0 +1,121 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: heimdall
+  labels: {app.kubernetes.io/name: heimdall, app.kubernetes.io/part-of: heimdall}
+spec:
+  selector: {app.kubernetes.io/name: heimdall}
+  ports:
+    - name: http
+      port: 8096
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: heimdall
+  labels: {app.kubernetes.io/name: heimdall, app.kubernetes.io/part-of: heimdall}
+spec:
+  # One replica: browser sessions (who is signed in at Heimdall) and the sign-in challenge keys live in the pod's
+  # memory. Clients, tokens, consents, users and the signing key are in PostgreSQL, so a restart only signs people
+  # out of Heimdall itself; apps keep their tokens.
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: heimdall}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: heimdall, app.kubernetes.io/part-of: heimdall}
+    spec:
+      # No Docker-link style env vars (HEIMDALL_PORT=tcp://...) for every Service: they would clash with Heimdall's
+      # own HEIMDALL_* settings.
+      enableServiceLinks: false
+      # The pod runs as the agent's service account (it writes the Secret heimdall-db), but no token is mounted for
+      # the whole pod: only the agent container gets one (volume agent-sa below).
+      serviceAccountName: heimdall-pgaas-agent
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      initContainers:
+        # pgaas-agent as a native sidecar (restartPolicy Always): starts before Heimdall and runs for the pod's
+        # whole life. On the first start Heimdall waits for the Secret heimdall-db, which the agent writes once
+        # PGaas delivers; Kubernetes retries Heimdall until it is there.
+        - name: pgaas-agent
+          image: pgaas-agent:0.11.0
+          imagePullPolicy: IfNotPresent   # built and loaded into kind by `make agent-image` in the PGaas repo
+          restartPolicy: Always
+          ports:
+            - name: agent
+              containerPort: 9080   # not 8080: the agent shares the pod's network with the app
+          env:
+            - {name: PGAAS_APP, value: heimdall}
+            - {name: PGAAS_ENV, value: ENV}                                               # set by the overlay
+            - {name: PGAAS_URL, value: "http://pgaas.NAMESPACE.svc.cluster.local:8090"}   # set by the overlay
+            - {name: SECRET_NAME, value: heimdall-db}
+            - {name: PORT, value: "9080"}
+            - name: PGAAS_TOKEN
+              valueFrom: {secretKeyRef: {name: heimdall-pgaas-token, key: PGAAS_TOKEN}}
+          volumeMounts:
+            - {name: agent-sa, mountPath: /var/run/secrets/kubernetes.io/serviceaccount, readOnly: true}
+          readinessProbe:
+            httpGet: {path: /healthz, port: agent}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: agent}
+            periodSeconds: 30
+          resources:
+            requests: {cpu: 10m, memory: 32Mi}
+            limits: {memory: 64Mi}
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+      containers:
+        - name: heimdall
+          image: heimdall:0.1.0              # the release version: bumped with backend/pom.xml
+          imagePullPolicy: IfNotPresent      # loaded into kind by `make deploy`, not pulled from a registry
+          ports:
+            - name: http
+              containerPort: 8096
+          envFrom:
+            # SPRING_DATASOURCE_URL, _USERNAME and _PASSWORD (and DATABASE_URL, PG*), written by pgaas-agent.
+            - secretRef: {name: heimdall-db}
+            # HEIMDALL_ADMIN_PASSWORD (and HEIMDALL_DEMO_PASSWORD) for the first start (the overlay makes this Secret).
+            - secretRef: {name: heimdall-logins}
+          env:
+            - {name: SPRING_DATASOURCE_DRIVER_CLASS_NAME, value: org.postgresql.Driver}
+            # The one address browsers and apps use for Heimdall: the "iss" of every token. Set by the overlay.
+            - {name: HEIMDALL_ISSUER, value: ISSUER}
+            - {name: HEIMDALL_PLAYGROUND_ORIGINS, value: ISSUER}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}   # the root filesystem is read-only; Tomcat needs a temp dir
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 3
+            failureThreshold: 40
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: http}
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: http}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 25m, memory: 320Mi}
+            limits: {memory: 512Mi}    # the JVM heap is 60% of this (JAVA_TOOL_OPTIONS in the Dockerfile)
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+      volumes:
+        - name: agent-sa
+          projected:
+            sources:
+              - serviceAccountToken: {path: token, expirationSeconds: 3607}
+              - configMap: {name: kube-root-ca.crt, items: [{key: ca.crt, path: ca.crt}]}
+              - downwardAPI: {items: [{path: namespace, fieldRef: {fieldPath: metadata.namespace}}]}
+        - name: tmp
+          emptyDir: {}

@@ -1,0 +1,48 @@
+# Heimdall in the dev environment: namespace infra-dev (a platform service, like PGaas and vault-manager).
+# Only what differs from deploy/base/ is here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: infra-dev
+resources:
+  - namespace.yaml
+  - ../../base
+# The first logins, created on Heimdall's first start: the same dev-only passwords as `make backend`; dev login
+# (below) shows them on the sign-in page. A real environment would create this Secret by hand, not from git.
+secretGenerator:
+  - name: heimdall-logins
+    literals:
+      - HEIMDALL_ADMIN_PASSWORD=admin-dev-password
+      - HEIMDALL_DEMO_PASSWORD=demo-dev-password
+    options:
+      labels: {app.kubernetes.io/part-of: heimdall}
+patches:
+  # The pgaas-agent sidecar asks the PGaas of the same environment for the registry entry heimdall/dev.
+  - target: {kind: Deployment, name: heimdall}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: heimdall}
+      spec:
+        template:
+          spec:
+            initContainers:
+              - name: pgaas-agent
+                env:
+                  - {name: PGAAS_ENV, value: dev}
+                  - {name: PGAAS_URL, value: "http://pgaas.infra-dev.svc.cluster.local:8090"}
+  # Issuer = the port-forward address (`make port-forward`), because browsers reach Heimdall there. Apps inside the
+  # cluster must then also be configured with this issuer (see docs/deployment.md). Dev also gets one-click logins.
+  - target: {kind: Deployment, name: heimdall}
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: heimdall}
+      spec:
+        template:
+          spec:
+            containers:
+              - name: heimdall
+                env:
+                  - {name: HEIMDALL_ISSUER, value: "http://localhost:8196"}
+                  - {name: HEIMDALL_PLAYGROUND_ORIGINS, value: "http://localhost:8196"}
+                  - {name: HEIMDALL_DEV_LOGIN, value: "true"}
