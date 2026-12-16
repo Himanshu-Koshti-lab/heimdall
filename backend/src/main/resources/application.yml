@@ -1,0 +1,55 @@
+server:
+  port: ${PORT:8096}
+  shutdown: graceful
+  servlet:
+    session:
+      # The browser session at Heimdall itself (the "signed in at Heimdall" state). Apps keep their own sessions.
+      timeout: ${HEIMDALL_SESSION_MINUTES:60}m
+      cookie:
+        name: HEIMDALL_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${HEIMDALL_SECURE_COOKIE:false}
+
+spring:
+  application:
+    name: heimdall
+  # PostgreSQL: SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD. Locally `make db` starts one in Docker (port 15496).
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:15496/heimdall}
+    username: ${SPRING_DATASOURCE_USERNAME:heimdall}
+    password: ${SPRING_DATASOURCE_PASSWORD:heimdall-local}
+    hikari:
+      maximum-pool-size: ${HEIMDALL_DB_POOL_MAX:10}
+  flyway:
+    table: heimdall_schema_history
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+heimdall:
+  # The issuer URL apps trust ("iss" in every token, base of the discovery document). It must be the one address both
+  # browsers and apps use for Heimdall. Empty: taken from each request (fine for localhost, not behind proxies).
+  issuer: ${HEIMDALL_ISSUER:}
+  # Anyone may create an account on the sign-up page (like a public identity provider). Off: only admins add users.
+  signup-enabled: ${HEIMDALL_SIGNUP_ENABLED:true}
+  # Created at start-up when no admin exists. With no admin and no password, Heimdall refuses to start.
+  admin-username: ${HEIMDALL_ADMIN_USERNAME:admin}
+  admin-password: ${HEIMDALL_ADMIN_PASSWORD:}
+  # Optional plain user, for trying the sign-in flow.
+  demo-username: ${HEIMDALL_DEMO_USERNAME:demo}
+  demo-password: ${HEIMDALL_DEMO_PASSWORD:}
+  # DEVELOPMENT ONLY: the sign-in page lists the seeded logins with their passwords for one-click sign-in.
+  dev-login: ${HEIMDALL_DEV_LOGIN:false}
+  # Token lifetimes.
+  access-token-minutes: ${HEIMDALL_ACCESS_TOKEN_MINUTES:15}
+  refresh-token-days: ${HEIMDALL_REFRESH_TOKEN_DAYS:30}
+  # Addresses where Heimdall's own UI runs: the built-in Playground client gets <origin>/playground/callback.
+  playground-origins: ${HEIMDALL_PLAYGROUND_ORIGINS:http://localhost:8096,http://localhost:5178}

@@ -1,0 +1,66 @@
+# Heimdall
+
+An **OpenID Connect identity provider**: other apps put a **"Sign in with Heimdall"** button on their login page, the same way apps offer "Sign in with Google". People keep one Heimdall account; apps never see their password.
+
+Spring Boot 4.2 (Spring Authorization Server, part of Spring Security 7) + React/Vite, PostgreSQL.
+
+| Consent | Playground (tokens) | Registered apps |
+|---|---|---|
+| ![consent](docs/screenshots/consent.png) | ![playground](docs/screenshots/playground.png) | ![apps](docs/screenshots/apps.png) |
+
+## What it does
+
+- **OAuth 2.1 + OpenID Connect 1.0**: authorization code + PKCE, refresh tokens (rotated), client credentials, discovery, JWKS, userinfo, token revocation and introspection, RP-initiated logout.
+- **Accounts**: sign-up (can be switched off), sign-in by username or email, lockout after 5 wrong passwords, profile and password pages. Passwords leave the browser only RSA-OAEP encrypted, under a single-use nonce (as in PGaas and EDS).
+- **Consent page**: "*App* wants to access your Heimdall account", with one checkbox per scope. **Connected apps** lists the apps you allowed, with a button to take the access back.
+- **My apps** (a developer console): anyone can register apps and gets a client id, plus a secret (shown once, stored as bcrypt) for server-side apps. Admins see every app.
+- **Playground**: a built-in public client that runs the whole round trip in the browser and shows the ID token, access token and `/userinfo`.
+- **Integrate**: copy-paste setup for Spring Boot (client and resource server), Express (openid-client) and client credentials.
+- **Users** (admin): roles, disable/enable, unlock, reset password, delete.
+
+The token's `sub` is the account's UUID, so it stays the same when someone changes their email. Signing keys live in the database, so tokens survive restarts and replicas.
+
+## Run it locally
+
+```bash
+make db          # PostgreSQL in Docker on localhost:15496
+make backend     # Spring Boot on :8096, with dev logins admin / demo
+make frontend    # Vite on http://localhost:5178 (proxies the API and every OAuth endpoint)
+```
+
+Sign in with the one-click dev logins (`admin` / `admin-dev-password`, `demo` / `demo-dev-password`), then open **Playground** and press **Sign in with Heimdall**.
+
+Or run a single jar with the UI built in: `make run`, then open http://localhost:8096 (set `HEIMDALL_ADMIN_PASSWORD` for the first start).
+
+`make test` runs the integration tests, which drive the whole flow against a real PostgreSQL in Testcontainers (Docker needed), plus the UI type check and lint.
+
+## Add "Sign in with Heimdall" to an app
+
+1. Register the app under **My apps** and add its callback as a redirect URI, e.g. `http://localhost:8080/login/oauth2/code/heimdall` for Spring Boot.
+2. Point the app's OIDC library at the issuer. Everything else comes from discovery:
+
+```yaml
+# Spring Boot (spring-boot-starter-oauth2-client), then http.oauth2Login(...)
+spring.security.oauth2.client:
+  registration.heimdall:
+    client-id: falcon
+    client-secret: ${HEIMDALL_CLIENT_SECRET}
+    scope: openid,profile,email
+  provider.heimdall.issuer-uri: http://localhost:8096
+```
+
+There are more examples on the **Integrate** page and in [docs/integrating.md](docs/integrating.md).
+
+## Docs
+
+- [docs/integrating.md](docs/integrating.md): endpoints, scopes, claims, client types, Spring Boot / Express / SPA
+- [docs/configuration.md](docs/configuration.md): environment variables
+- [docs/security.md](docs/security.md): what is protected how, and what is not done yet
+
+## Ports
+
+| | |
+|---|---|
+| Backend (and the built UI) | 8096 |
+| Vite dev server | 5178 |
+| Local PostgreSQL | 15496 |

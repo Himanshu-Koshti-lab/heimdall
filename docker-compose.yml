@@ -1,0 +1,21 @@
+# Local PostgreSQL for development (`make db`). Data in the named volume heimdall-pg.
+services:
+  heimdall-postgres:
+    image: postgres:17-alpine
+    container_name: heimdall-postgres
+    environment:
+      POSTGRES_DB: heimdall
+      POSTGRES_USER: heimdall
+      POSTGRES_PASSWORD: heimdall-local
+    ports:
+      - "127.0.0.1:15496:5432"
+    volumes:
+      - heimdall-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U heimdall -d heimdall"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  heimdall-pg:
