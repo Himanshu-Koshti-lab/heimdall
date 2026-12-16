@@ -4,9 +4,9 @@ An **OpenID Connect identity provider**: other apps put a **"Sign in with Heimda
 
 Spring Boot 4.2 (Spring Authorization Server, part of Spring Security 7) + React/Vite, PostgreSQL.
 
-| Consent | Playground (tokens) | Registered apps |
-|---|---|---|
-| ![consent](docs/screenshots/consent.png) | ![playground](docs/screenshots/playground.png) | ![apps](docs/screenshots/apps.png) |
+![Consent page](docs/screenshots/consent.png)
+
+More screenshots are in the [gallery](#screenshots) below.
 
 ## What it does
 
@@ -50,6 +50,44 @@ spring.security.oauth2.client:
 ```
 
 There are more examples on the **Integrate** page and in [docs/integrating.md](docs/integrating.md).
+
+## Screenshots
+
+All screenshots are from a local run, in the dark theme (there is a light theme too).
+
+### Signing in
+
+| Sign in | Create an account |
+|---|---|
+| ![Sign-in page with one-click dev logins](docs/screenshots/login.png) | ![Sign-up page](docs/screenshots/signup.png) |
+
+**Consent:** the first time an app asks, people choose what it may see.
+
+![Consent page](docs/screenshots/consent.png)
+
+**Playground:** a real round trip with PKCE: the ID token claims, `/userinfo`, the access token and the raw token response.
+
+![Playground with decoded tokens](docs/screenshots/playground.png)
+
+### Your account
+
+| Account | Connected apps |
+|---|---|
+| ![Profile and password](docs/screenshots/account.png) | ![Apps you allowed, with Remove access](docs/screenshots/connected.png) |
+
+### Developers
+
+| My apps | Register an app |
+|---|---|
+| ![Registered apps](docs/screenshots/apps.png) | ![Register app dialog](docs/screenshots/register-app.png) |
+
+| Client secret (shown once) | Integrate |
+|---|---|
+| ![Client id and secret](docs/screenshots/client-secret.png) | ![Integration snippets](docs/screenshots/integrate.png) |
+
+### Admin
+
+![Users: roles, disable, unlock, reset password](docs/screenshots/users.png)
 
 ## Docs
 
