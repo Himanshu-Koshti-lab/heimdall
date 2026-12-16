@@ -215,6 +215,74 @@ class SignInFlowIntegrationTest {
 		mvc.perform(get("/api/clients/" + created.get("id").asString()).session(demo)).andExpect(status().isNotFound());
 	}
 
+	/** An app that does not ask for consent still shows up under Connected apps once used, and can be removed. */
+	@Test
+	void appWithoutConsentIsConnectedAfterSignIn() throws Exception {
+		MockHttpSession admin = new MockHttpSession();
+		mvc.perform(post("/api/auth/login").session(admin)
+			.with(xsrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json.writeValueAsString(Map.of("login", "admin", "credential", encrypt(admin, "admin-test-password")))))
+			.andExpect(status().isOk());
+		String redirect = "http://localhost:9100/api/auth/callback";
+		JsonNode created = body(mvc.perform(post("/api/clients").session(admin)
+			.with(xsrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json.writeValueAsString(Map.of("name", "Trusted App", "clientId", "trusted-app", "type", "confidential",
+					"redirectUris", java.util.List.of(redirect), "scopes", java.util.List.of("openid", "profile", "email"),
+					"requireConsent", false))))
+			.andExpect(status().isCreated()));
+		String basic = Base64.getEncoder()
+			.encodeToString(("trusted-app:" + created.get("secret").asString()).getBytes(StandardCharsets.UTF_8));
+
+		// Signed in at Heimdall already: straight back to the app with a code, no consent page.
+		String back = mvc.perform(get(UriComponentsBuilder.fromPath("/oauth2/authorize")
+			.queryParam("response_type", "code")
+			.queryParam("client_id", "trusted-app")
+			.queryParam("redirect_uri", redirect)
+			.queryParam("scope", "openid profile email")
+			.queryParam("state", "t-1")
+			.build()
+			.toUriString()).session(admin).accept(MediaType.TEXT_HTML))
+			.andExpect(status().is3xxRedirection())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
+		assertThat(back).startsWith(redirect).contains("code=");
+
+		// Before the code is exchanged the sign-in is not complete: not listed yet.
+		assertThat(connected(admin, "trusted-app")).isNull();
+
+		String code = UriComponentsBuilder.fromUriString(back).build().getQueryParams().getFirst("code");
+		mvc.perform(post("/oauth2/token").header("Authorization", "Basic " + basic)
+			.param("grant_type", "authorization_code")
+			.param("code", code)
+			.param("redirect_uri", redirect)).andExpect(status().isOk());
+
+		JsonNode app = connected(admin, "trusted-app");
+		assertThat(app).isNotNull();
+		assertThat(app.get("consented").asBoolean()).isFalse();
+		assertThat(app.get("scopes").toString()).contains("profile").contains("email");
+		assertThat(app.get("lastSignIn").isNull()).isFalse();
+		JsonNode listed = body(mvc.perform(get("/api/clients/" + created.get("id").asString()).session(admin))
+			.andExpect(status().isOk()));
+		assertThat(listed.get("connectedUsers").asLong()).isEqualTo(1);
+
+		// Removing it ends its tokens and takes it off the list.
+		mvc.perform(delete("/api/me/apps/trusted-app").session(admin).with(xsrf())).andExpect(status().isNoContent());
+		assertThat(connected(admin, "trusted-app")).isNull();
+		mvc.perform(delete("/api/me/apps/trusted-app").session(admin).with(xsrf())).andExpect(status().isNotFound());
+	}
+
+	private JsonNode connected(MockHttpSession session, String clientId) throws Exception {
+		for (JsonNode a : body(mvc.perform(get("/api/me/apps").session(session)).andExpect(status().isOk()))) {
+			if (clientId.equals(a.get("clientId").asString())) {
+				return a;
+			}
+		}
+		return null;
+	}
+
 	@Test
 	void wrongPasswordsLockTheAccount() throws Exception {
 		MockHttpSession s = new MockHttpSession();

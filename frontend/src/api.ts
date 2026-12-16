@@ -54,6 +54,8 @@ export interface Connected {
   homepage: string
   scopes: string[]
   lastSignIn: string | null
+  /** false: the app does not ask for consent (a first-party app); it is listed because you signed in to it. */
+  consented: boolean
 }
 
 export interface ConsentInfo {

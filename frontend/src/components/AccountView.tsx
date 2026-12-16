@@ -113,13 +113,13 @@ export function AccountView({ me, onMe, notify }: { me: Me; onMe: (m: Me) => voi
 
 export function ConnectedView({ notify }: { notify: Notify }) {
   const list = usePoll(account.apps, [])
-  const [revoking, setRevoking] = useState<{ clientId: string; name: string } | null>(null)
+  const [revoking, setRevoking] = useState<{ clientId: string; name: string; consented: boolean } | null>(null)
   return (
     <div className="page">
       {list.error && <div className="banner bad">{list.error}</div>}
       {list.data?.length === 0 && (
         <div className="card empty">
-          No apps yet. When you use "Sign in with Heimdall" and allow an app in, it shows up here, and you can take the access back.
+          No apps yet. When you use "Sign in with Heimdall" to sign in to an app, it shows up here, and you can take the access back.
         </div>
       )}
       <div className="app-grid">
@@ -143,13 +143,18 @@ export function ConnectedView({ notify }: { notify: Notify }) {
               ))}
             </div>
             <div className="faint small">Last sign-in {ago(a.lastSignIn)}</div>
+            {!a.consented && (
+              <div className="faint small" title="Its owner set it not to ask for consent, as for an organisation's own apps">
+                <span className="tag">trusted</span> signs you in without a consent page
+              </div>
+            )}
             <div className="app-card-actions">
               {a.homepage && (
                 <a className="button-link" href={a.homepage} target="_blank" rel="noreferrer">
                   Open ↗
                 </a>
               )}
-              <button className="danger" onClick={() => setRevoking({ clientId: a.clientId, name: a.name })}>
+              <button className="danger" onClick={() => setRevoking({ clientId: a.clientId, name: a.name, consented: a.consented })}>
                 Remove access
               </button>
             </div>
@@ -164,11 +169,14 @@ export function ConnectedView({ notify }: { notify: Notify }) {
           onConfirm={async () => {
             await account.revoke(revoking.clientId)
             await list.refresh()
-            notify(`${revoking.name} can no longer use your account; it asks again at your next sign-in`)
+            notify(revoking.consented ? `${revoking.name} can no longer use your account; it asks again at your next sign-in` : `${revoking.name} is signed out of your account`)
           }}
         >
           <p>
-            Its refresh tokens stop working now. Access tokens it already holds run out within minutes. Next time you sign in to {revoking.name}, Heimdall asks for your consent again.
+            Its refresh tokens stop working now. Access tokens it already holds run out within minutes.{' '}
+            {revoking.consented
+              ? `Next time you sign in to ${revoking.name}, Heimdall asks for your consent again.`
+              : `${revoking.name} does not ask for consent, so signing in to it again connects it again without asking.`}
           </p>
         </Confirm>
       )}

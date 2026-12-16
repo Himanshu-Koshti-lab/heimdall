@@ -11,12 +11,27 @@ import org.springframework.transaction.annotation.Transactional;
 
 import dev.heimdall.web.HttpProblem;
 
-/** The apps one person let in (their consents), like Google's "Third-party apps with account access". */
+/**
+ * The apps one person signed in to with Heimdall, like Google's "Third-party apps with account access": those they
+ * allowed on the consent page, and those that do not ask for consent (first-party apps such as Falcon) but hold a
+ * completed sign-in. An app with neither is not listed.
+ */
 @Service
 public class ConnectedApps {
 
-	public record Connected(String clientId, String name, String homepage, List<String> scopes, Instant lastSignIn) {
+	/**
+	 * @param consented whether the person allowed it on the consent page; false for apps that do not ask, which can
+	 *        sign them in again without asking after their access is removed
+	 */
+	public record Connected(String clientId, String name, String homepage, List<String> scopes, Instant lastSignIn,
+			boolean consented) {
 	}
+
+	/** A completed sign-in: the code was exchanged for an access token (a pending or cancelled one has none). */
+	static final String SIGNED_IN = """
+			EXISTS (SELECT 1 FROM oauth2_authorization z
+			        WHERE z.registered_client_id = c.id AND z.principal_name = :user
+			          AND z.authorization_grant_type <> 'client_credentials' AND z.access_token_value IS NOT NULL)""";
 
 	private final JdbcClient jdbc;
 
@@ -27,24 +42,36 @@ public class ConnectedApps {
 	public List<Connected> of(String userId) {
 		return jdbc.sql("""
 				SELECT c.client_id, c.client_name, coalesce(o.homepage, '') AS homepage, a.authorities,
+				       (SELECT z.authorized_scopes FROM oauth2_authorization z
+				         WHERE z.registered_client_id = c.id AND z.principal_name = :user AND z.access_token_value IS NOT NULL
+				         ORDER BY z.access_token_issued_at DESC NULLS LAST LIMIT 1) AS granted,
 				       (SELECT max(access_token_issued_at) FROM oauth2_authorization z
-				         WHERE z.registered_client_id = c.id AND z.principal_name = a.principal_name) AS last_sign_in
-				FROM oauth2_authorization_consent a
-				JOIN oauth2_registered_client c ON c.id = a.registered_client_id
+				         WHERE z.registered_client_id = c.id AND z.principal_name = :user) AS last_sign_in
+				FROM oauth2_registered_client c
+				LEFT JOIN oauth2_authorization_consent a ON a.registered_client_id = c.id AND a.principal_name = :user
 				LEFT JOIN client_owner o ON o.registered_client_id = c.id
-				WHERE a.principal_name = ?
+				WHERE a.principal_name IS NOT NULL OR\s""" + SIGNED_IN + """
+
 				ORDER BY c.client_name""")
-			.param(userId)
+			.param("user", userId)
 			.query((rs, n) -> {
 				Timestamp last = rs.getTimestamp("last_sign_in");
-				List<String> scopes = Arrays.stream(rs.getString("authorities").split(","))
-					.filter(s -> s.startsWith("SCOPE_"))
-					.map(s -> s.substring("SCOPE_".length()))
-					.toList();
+				String authorities = rs.getString("authorities");
+				boolean consented = authorities != null;
+				List<String> scopes = consented
+						? Arrays.stream(authorities.split(","))
+							.filter(s -> s.startsWith("SCOPE_"))
+							.map(s -> s.substring("SCOPE_".length()))
+							.toList()
+						: split(rs.getString("granted"));
 				return new Connected(rs.getString("client_id"), rs.getString("client_name"), rs.getString("homepage"),
-						scopes, last == null ? null : last.toInstant());
+						scopes, last == null ? null : last.toInstant(), consented);
 			})
 			.list();
+	}
+
+	private static List<String> split(String csv) {
+		return csv == null || csv.isBlank() ? List.of() : Arrays.stream(csv.split(",")).map(String::trim).sorted().toList();
 	}
 
 	@Transactional
@@ -58,11 +85,11 @@ public class ConnectedApps {
 			.param(id)
 			.param(userId)
 			.update();
-		jdbc.sql("DELETE FROM oauth2_authorization WHERE registered_client_id = ? AND principal_name = ?")
+		int tokens = jdbc.sql("DELETE FROM oauth2_authorization WHERE registered_client_id = ? AND principal_name = ?")
 			.param(id)
 			.param(userId)
 			.update();
-		if (consents == 0) {
+		if (consents == 0 && tokens == 0) {
 			throw HttpProblem.notFound("You have not connected that app");
 		}
 	}
