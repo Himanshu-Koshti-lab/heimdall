@@ -158,12 +158,9 @@ class SignInFlowIntegrationTest {
 		assertThat(userinfo.get("sub").asString()).isEqualTo(idToken.get("sub").asString());
 		assertThat(userinfo.get("name").asString()).isEqualTo("Demo User");
 
-		// 7. The second sign-in skips consent and goes straight back to the app.
-		String again = mvc.perform(get(authorize.replace("st-1", "st-2")).session(browser).accept(MediaType.TEXT_HTML))
-			.andExpect(status().is3xxRedirection())
-			.andReturn()
-			.getResponse()
-			.getRedirectedUrl();
+		// 7. The second sign-in: signed in already, so first the account chooser; "Continue" skips consent and goes
+		// straight back to the app.
+		String again = throughChooser(browser, authorize.replace("st-1", "st-2"));
 		assertThat(again).startsWith(REDIRECT).contains("code=");
 
 		// 8. Connected apps lists the Playground; revoking it ends its tokens.
@@ -235,19 +232,15 @@ class SignInFlowIntegrationTest {
 		String basic = Base64.getEncoder()
 			.encodeToString(("trusted-app:" + created.get("secret").asString()).getBytes(StandardCharsets.UTF_8));
 
-		// Signed in at Heimdall already: straight back to the app with a code, no consent page.
-		String back = mvc.perform(get(UriComponentsBuilder.fromPath("/oauth2/authorize")
+		// Signed in at Heimdall already: the account chooser, then back to the app with a code, no consent page.
+		String back = throughChooser(admin, UriComponentsBuilder.fromPath("/oauth2/authorize")
 			.queryParam("response_type", "code")
 			.queryParam("client_id", "trusted-app")
 			.queryParam("redirect_uri", redirect)
 			.queryParam("scope", "openid profile email")
 			.queryParam("state", "t-1")
 			.build()
-			.toUriString()).session(admin).accept(MediaType.TEXT_HTML))
-			.andExpect(status().is3xxRedirection())
-			.andReturn()
-			.getResponse()
-			.getRedirectedUrl();
+			.toUriString());
 		assertThat(back).startsWith(redirect).contains("code=");
 
 		// Before the code is exchanged the sign-in is not complete: not listed yet.
@@ -272,6 +265,102 @@ class SignInFlowIntegrationTest {
 		mvc.perform(delete("/api/me/apps/trusted-app").session(admin).with(xsrf())).andExpect(status().isNoContent());
 		assertThat(connected(admin, "trusted-app")).isNull();
 		mvc.perform(delete("/api/me/apps/trusted-app").session(admin).with(xsrf())).andExpect(status().isNotFound());
+	}
+
+	/** The request as a browser sends it: encoded once. */
+	private static URI uri(String unencoded) {
+		return UriComponentsBuilder.fromUriString(unencoded).encode().build().toUri();
+	}
+
+	/** A signed-in browser at an app's authorization request: the chooser, "Continue", and where that leads. */
+	private String throughChooser(MockHttpSession session, String authorize) throws Exception {
+		String toChooser = mvc.perform(get(uri(authorize)).session(session).accept(MediaType.TEXT_HTML))
+			.andExpect(status().is3xxRedirection())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
+		assertThat(toChooser).startsWith("/choose?continue=");
+		String next = java.net.URLDecoder.decode(toChooser.substring("/choose?continue=".length()), StandardCharsets.UTF_8);
+		assertThat(next).startsWith("/oauth2/authorize?").contains("client_id=");
+		mvc.perform(post("/api/choose").session(session)
+			.with(xsrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json.writeValueAsString(Map.of("next", next)))).andExpect(status().isOk());
+		// The browser repeats the request exactly as it was (URI: MockMvc must not encode it a second time).
+		return mvc.perform(get(URI.create(next)).session(session).accept(MediaType.TEXT_HTML))
+			.andExpect(status().is3xxRedirection())
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl();
+	}
+
+	/** The chooser: shown once per request, "Use another account" signs out, foreign URLs are refused. */
+	@Test
+	void accountChooser() throws Exception {
+		MockHttpSession browser = new MockHttpSession();
+		mvc.perform(post("/api/auth/login").session(browser)
+			.with(xsrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json.writeValueAsString(Map.of("login", "demo", "credential", encrypt(browser, "demo-test-password")))))
+			.andExpect(status().isOk());
+		String authorize = UriComponentsBuilder.fromPath("/oauth2/authorize")
+			.queryParam("response_type", "code")
+			.queryParam("client_id", "heimdall-playground")
+			.queryParam("redirect_uri", REDIRECT)
+			.queryParam("scope", "openid profile")
+			.queryParam("state", "c-1")
+			.queryParam("code_challenge", "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+			.queryParam("code_challenge_method", "S256")
+			.build()
+			.toUriString();
+
+		// The page knows which app asks.
+		JsonNode info = body(mvc.perform(get("/api/choose").session(browser).param("continue", authorize))
+			.andExpect(status().isOk()));
+		assertThat(info.get("clientName").asString()).isEqualTo("Heimdall Playground");
+
+		// Only Heimdall's own authorization endpoint, never an outside address.
+		for (String bad : java.util.List.of("https://evil.example/oauth2/authorize?client_id=x", "//evil.example/x",
+				"/api/admin/users?client_id=x")) {
+			mvc.perform(post("/api/choose").session(browser)
+				.with(xsrf())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json.writeValueAsString(Map.of("next", bad)))).andExpect(status().isBadRequest());
+		}
+
+		// "Continue" lets this request through once; the same request again shows the chooser again.
+		assertThat(throughChooser(browser, authorize)).doesNotStartWith("/choose");
+		assertThat(mvc.perform(get(uri(authorize)).session(browser).accept(MediaType.TEXT_HTML))
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl()).startsWith("/choose?continue=");
+
+		// "Use another account": signed out, so the app's request asks for a password.
+		mvc.perform(post("/api/choose/other").session(browser)
+			.with(xsrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json.writeValueAsString(Map.of("next", authorize)))).andExpect(status().isOk());
+		MockHttpSession fresh = new MockHttpSession();
+		assertThat(mvc.perform(get(uri(authorize)).session(fresh).accept(MediaType.TEXT_HTML))
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl()).endsWith("/login");
+		// Typing the password for that request is the choice: no chooser after it.
+		String next = body(mvc.perform(post("/api/auth/login").session(fresh)
+			.with(xsrf())
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json.writeValueAsString(Map.of("login", "demo", "credential", encrypt(fresh, "demo-test-password")))))
+			.andExpect(status().isOk())).get("next").asString();
+		assertThat(mvc.perform(get(URI.create(next)).session(fresh).accept(MediaType.TEXT_HTML))
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl()).doesNotStartWith("/choose");
+
+		// prompt=login: the password again, even though signed in.
+		assertThat(mvc.perform(get(uri(authorize + "&prompt=login")).session(fresh).accept(MediaType.TEXT_HTML))
+			.andReturn()
+			.getResponse()
+			.getRedirectedUrl()).endsWith("/login");
 	}
 
 	private JsonNode connected(MockHttpSession session, String clientId) throws Exception {

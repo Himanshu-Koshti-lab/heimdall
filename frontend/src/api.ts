@@ -58,6 +58,13 @@ export interface Connected {
   consented: boolean
 }
 
+/** The app on the account chooser page. */
+export interface ChooserInfo {
+  clientId: string
+  clientName: string
+  homepage: string
+}
+
 export interface ConsentInfo {
   clientId: string
   clientName: string
@@ -150,6 +157,11 @@ export const account = {
   },
   apps: () => request<Connected[]>('GET', '/api/me/apps'),
   revoke: (clientId: string) => request<void>('DELETE', `/api/me/apps/${encodeURIComponent(clientId)}`),
+  chooser: (next: string) => request<ChooserInfo>('GET', `/api/choose?continue=${encodeURIComponent(next)}`),
+  /** Continue as the signed-in person; answers the app's sign-in request to go back to. */
+  choose: (next: string) => request<{ next: string }>('POST', '/api/choose', { next }),
+  /** Sign out of Heimdall and go back to the app's request, which then shows the sign-in page. */
+  chooseOther: (next: string) => request<{ next: string }>('POST', '/api/choose/other', { next }),
   consent: (clientId: string, scope: string) => request<ConsentInfo>('GET', `/api/consent?client_id=${encodeURIComponent(clientId)}&scope=${encodeURIComponent(scope)}`),
 }
 
