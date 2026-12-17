@@ -1,5 +1,7 @@
 # Heimdall
 
+*Pronounced **HAYM-dahl** (/ˈheɪmdɑːl/).* Named after the Norse god who guards Bifröst, the bridge into Asgard, and decides who may cross.
+
 An **OpenID Connect identity provider**: other apps put a **"Sign in with Heimdall"** button on their login page, the same way apps offer "Sign in with Google". People keep one Heimdall account; apps never see their password.
 
 Spring Boot 4.2 (Spring Authorization Server, part of Spring Security 7) + React/Vite, PostgreSQL.
