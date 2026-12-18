@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Me } from '../api'
-import { initial } from '../format'
 import { navigate } from '../router'
-import { ThemeSwitch, ThemeToggle } from '../theme'
 
 export type View = 'account' | 'connected' | 'apps' | 'users' | 'playground' | 'integrate'
 
@@ -61,7 +59,7 @@ function initiallyCollapsed() {
 }
 
 /** Left rail, as in Red Skull and EDS. Collapses to icons with «, Ctrl+B (⌘B) or the [ key. */
-export default function Sidebar({ view, me, onSignOut }: { view: View; me: Me; onSignOut: () => void }) {
+export default function Sidebar({ view, me }: { view: View; me: Me }) {
   const admin = me.role === 'ADMIN'
   const [collapsed, setCollapsed] = useState(initiallyCollapsed)
   const toggle = () =>
@@ -130,24 +128,6 @@ export default function Sidebar({ view, me, onSignOut }: { view: View; me: Me; o
         ))}
       </div>
 
-      <div className="sb-session">
-        <div className="sb-user" title={collapsed ? `${me.displayName} (${me.username})` : undefined}>
-          <span className="avatar">{initial(me.displayName)}</span>
-          <div className="sb-user-main">
-            <div className="sb-user-name">
-              {me.displayName}
-              {admin && <span className="tag role accent">admin</span>}
-            </div>
-            <div className="sb-user-cap">{me.username}</div>
-          </div>
-        </div>
-        {collapsed ? <ThemeToggle /> : <ThemeSwitch />}
-        <div className="sb-actions single">
-          <button className="sb-signout" onClick={onSignOut}>
-            Sign out
-          </button>
-        </div>
-      </div>
     </aside>
   )
 }
