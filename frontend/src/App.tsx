@@ -8,6 +8,7 @@ import Sidebar, { TITLES, viewOf, type View } from './components/Sidebar'
 import { AccountView, ConnectedView } from './components/AccountView'
 import AppsView from './components/AppsView'
 import UsersView from './components/UsersView'
+import UserMenu from './components/UserMenu'
 import PlaygroundView from './components/PlaygroundView'
 import IntegrateView from './components/IntegrateView'
 import { Toast, type Notify } from './components/ui'
@@ -72,13 +73,14 @@ function Console({ me, path, onMe, onSignOut }: { me: Me; path: string; onMe: (m
 
   return (
     <div className="shell">
-      <Sidebar view={view} me={me} onSignOut={onSignOut} />
+      <Sidebar view={view} me={me} />
       <main className="workspace">
         <header className="topbar">
           <div className="crumbs">
             <h1>{TITLES[view]}</h1>
           </div>
           <span className="muted small">{SUBTITLES[view]}</span>
+          <UserMenu me={me} onSignOut={onSignOut} />
         </header>
         <div className="scroll-area">
           {view === 'account' && <AccountView me={me} onMe={onMe} notify={notify} />}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-18)
+
+### Changed
+- **Profile menu at the top right.** Your avatar at the right end of the top bar opens a menu with your name, the
+  admin tag and username, the **Dark / Light** switch, **Account** and **Sign out**. It closes on Escape or a click
+  elsewhere. The sidebar no longer has the session block at its foot: it is navigation only, expanded or collapsed.
+
 ## 1.0.0 (2026-12-17)
 
 Google-like sign-in across apps: an **account chooser** when an app sends someone already signed in, and no more quick

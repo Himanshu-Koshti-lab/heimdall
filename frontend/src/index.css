@@ -244,7 +244,6 @@ textarea { resize: vertical; line-height: 1.5; }
 .sidebar.collapsed .nav-item.cluster.active .cluster-initials { color: var(--accent-text); border-color: var(--accent-line); }
 .sidebar.collapsed .nav-item.cluster .nav-glyph { position: absolute; top: 3px; right: 4px; }
 .sidebar.collapsed .nav-item.cluster .dot { width: 7px; height: 7px; }
-.sidebar.collapsed .sb-session { align-items: center; padding: 10px 0 12px; }
 .theme-toggle { display: grid; place-items: center; padding: 7px; }
 .sb-brand { display: flex; align-items: center; gap: 10px; padding: 16px 16px 18px; }
 .sb-title { font-weight: 700; font-size: 15px; letter-spacing: .2px; color: var(--heading); }
@@ -264,7 +263,6 @@ textarea { resize: vertical; line-height: 1.5; }
 .nav-num { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted); }
 .nav-item.active .nav-num { color: var(--accent-text); }
 .sb-groups { flex: 1; min-height: 0; overflow: auto; }
-.sb-session { border-top: 1px solid var(--line-soft); padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
 
 .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 /* One toolbar, as in Red Skull: title, the consumer strip, the action. (`.toolbar` is taken by bars inside cards.) */
@@ -541,15 +539,6 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 
 .avatar { flex: none; width: 32px; height: 32px; border-radius: 9px; display: inline-grid; place-items: center; font-weight: 700; font-size: 14px; background: linear-gradient(135deg, #2dd4bf, #115e59); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .avatar.small { width: 24px; height: 24px; font-size: 11px; border-radius: 7px; }
-.sb-user { display: flex; align-items: center; gap: 10px; padding: 0 2px; }
-.sb-user-main { min-width: 0; }
-.sb-user-name { display: flex; align-items: center; font-weight: 600; color: var(--heading); }
-.sb-user-cap { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
-.sb-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.sb-actions button { padding: 5px 8px; font-size: 11.5px; color: var(--text2); }
-.sb-signout:hover:not(:disabled) { color: var(--bad-fg) !important; border-color: rgba(251, 113, 133, .4) !important; background: rgba(251, 113, 133, .08) !important; }
-.sidebar.collapsed .sb-user-main, .sidebar.collapsed .sb-actions { display: none; }
-.sidebar.collapsed .sb-user { justify-content: center; }
 .read-only-note { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
 .modal-form { display: flex; flex-direction: column; gap: 13px; }
 @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
@@ -588,7 +577,6 @@ input[type=range] { accent-color: var(--accent); width: 100%; }
 .scroll-area { flex: 1; min-height: 0; overflow: auto; }
 .scroll-area > .page { padding-top: 0; }
 a.nav-item { text-decoration: none; }
-.sb-actions.single { grid-template-columns: 1fr; }
 tr.row.clickable { cursor: pointer; }
 tr.row.clickable:hover td { background: var(--hover-tint-strong); }
 .grid-2.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -643,3 +631,28 @@ textarea { font-family: var(--mono); resize: vertical; }
 .chooser-go { color: var(--accent-text); font-size: 12px; font-weight: 600; }
 .avatar.ghost { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
 .accent-text { color: var(--accent-text); }
+
+
+/* Profile menu, top right: who is signed in, theme, settings, sign out. */
+.user-menu { position: relative; flex: none; }
+/* The avatar sits in a bare button, so the app's button hover colours never repaint it. */
+.user-menu > .avatar-btn, .user-menu > .avatar-btn:hover:not(:disabled) { position: relative; display: block; border: 0; padding: 0; background: none; border-radius: 9px; cursor: pointer; }
+.user-menu > .avatar-btn:hover > .avatar, .user-menu > .avatar-btn[aria-expanded='true'] > .avatar { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+/* A failed sign-in attempt since the previous login: an amber dot on the avatar. */
+.avatar-alert { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--bg); }
+.user-menu-panel {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 300px;
+  display: flex; flex-direction: column; gap: 12px; padding: 14px; text-align: left;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+.user-menu-section { display: flex; flex-direction: column; gap: 6px; }
+.user-menu-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.user-menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.user-menu-actions.single { grid-template-columns: 1fr; }
+.user-menu-actions button, .user-menu-actions a { padding: 7px 8px; font-size: 12px; text-align: center; }
+.user-menu-panel .um-user { display: flex; align-items: center; gap: 10px; }
+.user-menu-panel .um-user-main { min-width: 0; }
+.user-menu-panel .um-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 600; }
+.user-menu-panel .um-cap { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.user-menu-panel .um-alert { font-size: 11.5px; color: var(--warn); background: rgba(251, 191, 36, .08); border: 1px solid rgba(251, 191, 36, .25); border-radius: 7px; padding: 6px 8px; text-align: left; cursor: pointer; }
+.topbar .user-menu { margin-left: auto; }
