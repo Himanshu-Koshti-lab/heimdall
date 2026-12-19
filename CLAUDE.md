@@ -1,6 +1,6 @@
 # Heimdall
 
-OIDC identity provider ("Sign in with Heimdall"). Backend `backend/` (Spring Boot 4.2, Spring Security 7 authorization server, JdbcClient, Flyway), UI `frontend/` (React 19 + Vite, design system shared with EDS/Red Skull, teal accent).
+OIDC identity provider ("Sign in with Heimdall"). Backend `backend/` (Spring Boot 4.2, Spring Security 7 authorization server, JdbcClient, Flyway), UI `frontend/` (React 19 + Vite, design system shared with EDS/Red Skull, ocean-blue accent).
 
 - Ports: backend 8096, Vite 5178, local Postgres 15496 (`make db`, `DB=local`), kind port-forward 8196.
 - kind: infra-dev, database from PGaas (registry heimdall/dev, pgaas-agent sidecar), see docs/deployment.md. HEIMDALL_ISSUER in dev = http://localhost:8196.
