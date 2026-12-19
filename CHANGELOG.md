@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Full width.** The pages use the whole window, as in Red Skull: no padding and no frames round the content. The
+  sections of a page and its two columns are split by thin lines instead of gaps.
+
 ## 1.1.0 (2026-12-18)
 
 ### Changed
