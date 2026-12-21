@@ -8,6 +8,12 @@ Spring Boot 4.2 (Spring Authorization Server, part of Spring Security 7) + React
 
 ![Consent page](docs/screenshots/consent.png)
 
+**ⓘ About** (top right, or `#about`) shows how an app adds "Sign in with Heimdall": a moving diagram of who talks to whom, the steps with copyable snippets, code examples and how each call is secured.
+
+| The About page | Who talks to whom, in order |
+|---|---|
+| ![About: what Heimdall is and how to connect your app](docs/screenshots/about.png) | ![The moving diagram of the messages between your app and Heimdall](docs/screenshots/about-flow.gif) |
+
 More screenshots are in the [gallery](#screenshots) below.
 
 ## What it does
