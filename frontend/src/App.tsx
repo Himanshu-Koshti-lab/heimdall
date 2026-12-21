@@ -12,6 +12,7 @@ import UserMenu from './components/UserMenu'
 import PlaygroundView from './components/PlaygroundView'
 import IntegrateView from './components/IntegrateView'
 import { Toast, type Notify } from './components/ui'
+import AboutButton from './components/About'
 
 /**
  * Pages: /login and /signup (anyone), /choose and /consent (during an app's sign-in), and the signed-in console: account,
@@ -80,6 +81,7 @@ function Console({ me, path, onMe, onSignOut }: { me: Me; path: string; onMe: (m
             <h1>{TITLES[view]}</h1>
           </div>
           <span className="muted small">{SUBTITLES[view]}</span>
+          <AboutButton />
           <UserMenu me={me} onSignOut={onSignOut} />
         </header>
         <div className="scroll-area">
