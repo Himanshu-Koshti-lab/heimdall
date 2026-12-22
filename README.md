@@ -64,7 +64,7 @@ There are more examples on the **Integrate** page and in [docs/integrating.md](d
 
 ## Screenshots
 
-All screenshots are from a local run, in the dark theme (there is a light theme too).
+All screenshots are from a local run. Heimdall has one theme, light.
 
 ### Signing in
 
@@ -91,7 +91,7 @@ account (like Google's).
 |---|---|
 | ![Profile and password](docs/screenshots/account.png) | ![Apps you signed in to, with Remove access](docs/screenshots/connected.png) |
 
-Your avatar at the top right opens the profile menu: who is signed in, the theme switch, **Account** and **Sign out**.
+Your avatar at the top right opens the profile menu: who is signed in, **Account** and **Sign out**.
 
 ![Profile menu](docs/screenshots/profile-menu.png)
 

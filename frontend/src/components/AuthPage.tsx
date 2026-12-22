@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { auth } from '../api'
 import { errorText } from '../format'
 import { navigate } from '../router'
-import { ThemeSwitch } from '../theme'
 
 /**
  * Sign in or create an account. After either, the browser goes where the server says: back into an app's pending
@@ -47,7 +46,6 @@ export default function AuthPage({ mode, notice }: { mode: 'login' | 'signup'; n
   const signup = mode === 'signup'
   return (
     <div className="login-screen">
-      <ThemeSwitch className="login-theme" />
       <form className="login-card card" onSubmit={submit} aria-labelledby="login-title">
         <div className="login-brand">
           <img src="/favicon.svg" alt="" width={40} height={40} />

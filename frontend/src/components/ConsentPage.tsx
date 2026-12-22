@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { account, type ConsentInfo } from '../api'
 import { errorText, initial } from '../format'
-import { ThemeSwitch } from '../theme'
 
 /**
  * "<App> wants to access your Heimdall account". The authorization server sends the browser here with client_id,
@@ -30,7 +29,6 @@ export default function ConsentPage({ me }: { me: { username: string; displayNam
 
   return (
     <div className="login-screen">
-      <ThemeSwitch className="login-theme" />
       <form className="login-card card consent-card" method="post" action="/oauth2/authorize">
         <input type="hidden" name="client_id" value={clientId} />
         <input type="hidden" name="state" value={state} />
