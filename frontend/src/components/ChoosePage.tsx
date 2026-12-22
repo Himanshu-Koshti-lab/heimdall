@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { account, type ChooserInfo, type Me } from '../api'
 import { errorText, initial } from '../format'
-import { ThemeSwitch } from '../theme'
 
 /**
  * "Choose an account to continue to <App>", like Google's account chooser. An app sent a browser that is already
@@ -36,7 +35,6 @@ export default function ChoosePage({ me }: { me: Me }) {
 
   return (
     <div className="login-screen">
-      <ThemeSwitch className="login-theme" />
       <div className="login-card card consent-card">
         <div className="consent-apps" aria-hidden>
           <span className="avatar big">{initial(info?.clientName ?? '?')}</span>

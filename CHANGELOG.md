@@ -6,6 +6,14 @@
   between your app and Heimdall in order, followed by the steps with copyable snippets, code examples and a
   who-talks-to-whom table. No API change.
 
+### Removed
+- **Dark theme.** Heimdall is light only: the Dark / Light switch is gone from the sign-in, sign-up, account
+  chooser and consent pages and from the profile menu, and a saved `heimdall.theme` choice is ignored.
+
+### Fixed
+- Email and password boxes (sign-up, Account, Users) had no input style (plain white boxes); they now match the
+  other inputs.
+
 ## 1.3.0 (2026-12-19)
 ### Changed
 - **Ocean-blue palette.** The accent is now the shared scale `#0077b6 #0096c7 #00b4d8 #48cae4 #90e0ef #ade8f4
