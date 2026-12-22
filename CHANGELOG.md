@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-22)
 ### Added
 - **About** (`ⓘ About` at the top right, `#about`): how an app adds "Sign in with Heimdall". A moving diagram plays the messages
   between your app and Heimdall in order, followed by the steps with copyable snippets, code examples and a
