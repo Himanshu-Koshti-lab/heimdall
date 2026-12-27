@@ -6,6 +6,10 @@ An **OpenID Connect identity provider**: other apps put a **"Sign in with Heimda
 
 Spring Boot 4.2 (Spring Authorization Server, part of Spring Security 7) + React/Vite, PostgreSQL.
 
+**Watch the video** (66 seconds, with sound):
+
+https://github.com/user-attachments/assets/1208027c-646b-447f-abc3-e79ae7c8a1d1
+
 ![Consent page](docs/screenshots/consent.png)
 
 **ⓘ About** (top right, or `#about`) shows how an app adds "Sign in with Heimdall": a moving diagram of who talks to whom, the steps with copyable snippets, code examples and how each call is secured.
